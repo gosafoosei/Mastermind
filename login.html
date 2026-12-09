@@ -636,6 +636,16 @@
         .auth-page-footer nav a:hover {
             color: #d1d5db;
         }
+
+        /* ============ Lint cleanup: hoisted inline styles ============ */
+        .auth-brand-top { display: flex; align-items: center; gap: 0.85rem; margin-bottom: 2.25rem; }
+        .auth-brand-logo { width: 3rem; height: 3rem; border-radius: 50%; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); }
+        .auth-brand-name { font-size: 0.85rem; letter-spacing: 0.06em; color: #fff; }
+        .auth-brand-tag { font-size: 0.55rem; letter-spacing: 0.22em; text-transform: uppercase; color: #9ca3af; margin-top: 0.15rem; }
+        #panel-forgot .subtitle,
+        #panel-recovery .subtitle { text-align: left; margin-bottom: 1.25rem; }
+        #panel-recovery h1 { font-size: 1.25rem; }
+
     </style>
 </head>
 <body class="auth-page">
@@ -647,11 +657,11 @@
     <div id="auth-container">
         <div class="auth-split">
             <aside class="auth-brand">
-                <div style="display:flex;align-items:center;gap:0.85rem;margin-bottom:2.25rem;">
-                    <img src="assets/mastermind-scholars-logo-circle.png" alt="Mastermind Scholars World emblem" style="width:3rem;height:3rem;border-radius:50%;box-shadow:0 8px 24px rgba(0,0,0,0.5);">
+                <div class="auth-brand-top">
+                    <img src="assets/mastermind-scholars-logo-circle.png" alt="Mastermind Scholars World emblem" class="auth-brand-logo">
                     <div>
-                        <div class="font-code" style="font-size:0.85rem;letter-spacing:0.06em;color:#fff;">MASTERMIND SCHOLARS</div>
-                        <div class="font-code" style="font-size:0.55rem;letter-spacing:0.22em;text-transform:uppercase;color:#9ca3af;margin-top:0.15rem;">Simulations · World</div>
+                        <div class="font-code auth-brand-name">MASTERMIND SCHOLARS</div>
+                        <div class="font-code auth-brand-tag">Simulations · World</div>
                     </div>
                 </div>
                 <p class="auth-brand-line">Lessons move.<br><strong>Understanding sticks.</strong></p>
@@ -671,8 +681,8 @@
             <p class="subtitle">Access the interactive learning suite</p>
 
             <div class="auth-tabs" id="auth-tabs">
-                <button class="on" data-tab="signin"><i class="icon fa-solid fa-right-to-bracket"></i>Sign In</button>
-                <button data-tab="signup"><i class="icon fa-solid fa-user-plus"></i>Create Account</button>
+                <button type="button" class="on" data-tab="signin"><i class="icon fa-solid fa-right-to-bracket"></i>Sign In</button>
+                <button type="button" data-tab="signup"><i class="icon fa-solid fa-user-plus"></i>Create Account</button>
             </div>
 
             <form id="panel-signin" class="auth-panel active" onsubmit="signIn(event)">
@@ -685,7 +695,7 @@
                     <label for="login-password">Password</label>
                     <div class="password-wrapper">
                         <input type="password" id="login-password" placeholder="Enter your password" autocomplete="current-password" required>
-                        <button type="button" class="toggle-password" onclick="togglePassword('login-password', 'login-toggle-icon')">
+                        <button type="button" class="toggle-password" aria-label="Toggle password visibility" onclick="togglePassword('login-password', 'login-toggle-icon')">
                             <i class="fa-solid fa-eye" id="login-toggle-icon"></i>
                         </button>
                     </div>
@@ -713,7 +723,7 @@
                     <label for="signup-password">Password</label>
                     <div class="password-wrapper">
                         <input type="password" id="signup-password" placeholder="Create a password (min 6 chars)" autocomplete="new-password" minlength="6" required>
-                        <button type="button" class="toggle-password" onclick="togglePassword('signup-password', 'signup-toggle-icon')">
+                        <button type="button" class="toggle-password" aria-label="Toggle password visibility" onclick="togglePassword('signup-password', 'signup-toggle-icon')">
                             <i class="fa-solid fa-eye" id="signup-toggle-icon"></i>
                         </button>
                     </div>
@@ -731,7 +741,7 @@
 
             <form id="panel-forgot" class="auth-panel" onsubmit="forgotPassword(event)">
                 <div id="forgot-message" class="error-message"></div>
-                <p class="subtitle" style="text-align: left; margin-bottom: 1.25rem;">Enter your email and we'll send you a password reset link.</p>
+                <p class="subtitle">Enter your email and we'll send you a password reset link.</p>
                 <div class="form-group">
                     <label for="forgot-email">Email</label>
                     <input type="email" id="forgot-email" placeholder="you@example.com" autocomplete="email" required>
@@ -744,13 +754,13 @@
 
             <form id="panel-recovery" class="auth-panel" onsubmit="updatePassword(event)">
                 <div id="recovery-message" class="success-message"></div>
-                <h1 style="font-size: 1.25rem;">Set a new password</h1>
-                <p class="subtitle" style="text-align: left; margin-bottom: 1.25rem;">Choose a new password for your account.</p>
+                <h1>Set a new password</h1>
+                <p class="subtitle">Choose a new password for your account.</p>
                 <div class="form-group">
                     <label for="new-password">New Password</label>
                     <div class="password-wrapper">
                         <input type="password" id="new-password" placeholder="New password (min 6 chars)" autocomplete="new-password" minlength="6" required>
-                        <button type="button" class="toggle-password" onclick="togglePassword('new-password', 'new-toggle-icon')">
+                        <button type="button" class="toggle-password" aria-label="Toggle password visibility" onclick="togglePassword('new-password', 'new-toggle-icon')">
                             <i class="fa-solid fa-eye" id="new-toggle-icon"></i>
                         </button>
                     </div>
