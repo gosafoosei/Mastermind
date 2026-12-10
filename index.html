@@ -191,6 +191,17 @@
             width: 100%;
         }
 
+        input.zoom-slider {
+            width: 8rem;
+            max-width: 12rem;
+            accent-color: #8fb3ff;
+            cursor: pointer;
+        }
+        input.zoom-slider:focus-visible {
+            outline: 3px solid #ffd43b;
+            outline-offset: 3px;
+        }
+
         .num-input {
             background: rgba(255, 255, 255, 0.05);
             border: 1px solid rgba(255, 255, 255, 0.12);
@@ -1339,6 +1350,11 @@ body.wide #panel{left:auto;right:3vw;transform:none;bottom:auto;top:50%;margin-t
                             <div class="flex flex-wrap items-center gap-2 mt-3">
                                 <button type="button" id="sk-btn-reset" class="chip-toggle"><i class="fa-solid fa-rotate-left"></i>Reset view</button>
                                 <button type="button" id="sk-btn-rotate" class="chip-toggle"><i class="fa-solid fa-arrows-rotate"></i>Auto-rotate</button>
+                                <div class="flex items-center gap-2">
+                                    <span class="ctl-label">Zoom</span>
+                                    <input id="zoomSlider" class="zoom-slider" type="range" min="0" max="100" step="1" value="70" aria-label="Zoom distance">
+                                    <span id="zoomValue" class="ctl-value">2.1</span>
+                                </div>
                                 <div id="sk-label-detail" class="seg-group" role="group" aria-label="Label detail level">
                                     <button id="sk-label-simple" type="button" class="on" aria-pressed="true">Simple</button>
                                     <button id="sk-label-detailed" type="button" aria-pressed="false">Detailed</button>
@@ -3776,6 +3792,36 @@ body.wide #panel{left:auto;right:3vw;transform:none;bottom:auto;top:50%;margin-t
                 controls.autoRotate = !controls.autoRotate;
                 this.classList.toggle('on', controls.autoRotate);
             });
+
+            /* ---------- zoom slider ---------- */
+            const zoomSlider = $('zoomSlider');
+            const zoomValue = $('zoomValue');
+            const zoomMin = controls.minDistance;
+            const zoomMax = controls.maxDistance;
+            const zoomDistance = v => zoomMin * Math.pow(zoomMax / zoomMin, v / 100);
+            const zoomPosition = d => 100 * Math.log(d / zoomMin) / Math.log(zoomMax / zoomMin);
+            const zoomCurrent = () => camera.position.distanceTo(controls.target);
+            function syncZoomSlider() {
+                if (document.activeElement === zoomSlider) return;
+                const v = Math.max(0, Math.min(100, Math.round(zoomPosition(zoomCurrent()))));
+                if (zoomSlider.value !== String(v)) zoomSlider.value = v;
+                if (zoomValue) zoomValue.textContent = zoomCurrent().toFixed(1);
+            }
+            zoomSlider.addEventListener('input', () => {
+                cancelCameraAnimation();
+                const d = zoomDistance(+zoomSlider.value);
+                const dir = camera.position.clone().sub(controls.target);
+                if (dir.lengthSq() < 1e-6) dir.set(0.3, 0.25, 1);
+                dir.normalize();
+                camera.position.copy(controls.target).addScaledVector(dir, d);
+                controls.update();
+                needsRender = true;
+                if (zoomValue) zoomValue.textContent = d.toFixed(1);
+            });
+            controls.addEventListener('change', () => {
+                if (document.activeElement !== zoomSlider) syncZoomSlider();
+            });
+            syncZoomSlider();
             const simpleLabelsBtn = $('sk-label-simple');
             const detailedLabelsBtn = $('sk-label-detailed');
             function setLabelDetail(detail) {
