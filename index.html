@@ -3324,7 +3324,8 @@ body.wide #panel{left:auto;right:3vw;transform:none;bottom:auto;top:50%;margin-t
                 wrap.innerHTML = '<div class="ds-empty w-full h-full min-h-[20rem]">WebGL is unavailable in this browser</div>';
                 return;
             }
-            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            const maxPixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
+            renderer.setPixelRatio(maxPixelRatio);
 
             const scene = new THREE.Scene();
             scene.fog = new THREE.FogExp2(0x0a0e16, 0.10);
@@ -3737,8 +3738,12 @@ body.wide #panel{left:auto;right:3vw;transform:none;bottom:auto;top:50%;margin-t
                 if (exam.active && exam.qs[exam.i] && exam.qs[exam.i].hl) applyExamHighlight();
             });
             const tip = $('sk-tooltip');
+            let lastTipMove = 0;
             canvas.addEventListener('pointermove', e => {
                 needsRender = true;
+                const nowMove = performance.now();
+                if (nowMove - lastTipMove < 50) return;
+                lastTipMove = nowMove;
                 const obj = pickAt(e);
                 if (obj !== hoveredBone) {
                     hoveredBone = obj;
@@ -4183,6 +4188,7 @@ body.wide #panel{left:auto;right:3vw;transform:none;bottom:auto;top:50%;margin-t
             // render only when something can change: camera motion, damping,
             // focus tween or auto-rotate — idle frames cost nothing
             const prevPos = new THREE.Vector3(), prevTgt = new THREE.Vector3();
+            let fpsEma = 60, lastQualityCheck = 0;
             (function loop(ts) {
                 requestAnimationFrame(loop);
                 if (document.getElementById('view-skeletal').classList.contains('hidden')) return;
@@ -4196,7 +4202,21 @@ body.wide #panel{left:auto;right:3vw;transform:none;bottom:auto;top:50%;margin-t
                 if (!busy && !needsRender &&
                     prevPos.distanceToSquared(camera.position) < 1e-12 &&
                     prevTgt.distanceToSquared(controls.target) < 1e-12) return;
-                needsRender = false;
+
+            const nowMs = performance.now();
+            if (nowMs - lastQualityCheck > 2000) {
+              lastQualityCheck = nowMs;
+              const fps = 1 / Math.max(dt, 0.001);
+              fpsEma += (fps - fpsEma) * 0.1;
+              if (fpsEma < 35 && renderer.getPixelRatio() > 1.01) {
+                renderer.setPixelRatio(1);
+                fpsEma = 60;
+              } else if (fpsEma > 55 && renderer.getPixelRatio() < maxPixelRatio - 0.01) {
+                renderer.setPixelRatio(maxPixelRatio);
+                fpsEma = 60;
+              }
+            }
+            needsRender = false;
                 if (camAnim) {
                     camera.position.lerp(camAnim.toPos, ease);
                     controls.target.lerp(camAnim.toTgt, ease);
