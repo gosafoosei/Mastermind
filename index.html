@@ -656,6 +656,17 @@ body.wide #panel{left:auto;right:3vw;transform:none;bottom:auto;top:50%;margin-t
             cursor: grab;
         }
 
+        /* Keep the viewer controls visible on short screens */
+        @media (max-width: 640px) {
+            #sk-wrap { height: 280px; }
+        }
+        @media (min-width: 641px) and (max-width: 1023px) {
+            #sk-wrap { height: 420px; }
+        }
+        @media (min-width: 1024px) and (max-height: 820px) {
+            #sk-wrap { height: 360px; }
+        }
+
         #sk-tooltip {
             position: absolute;
             pointer-events: none;
