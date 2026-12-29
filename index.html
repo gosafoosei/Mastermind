@@ -158,11 +158,17 @@
         #global-header .site-brand-title { white-space: nowrap; letter-spacing: 0.04em; }
         #global-header .site-brand-copy { min-width: 0; }
         @media (max-width: 640px) {
-            #global-header { flex-wrap: wrap; row-gap: 0.75rem; }
-            #global-header > a { width: 100%; min-width: 0; }
-            #global-header > div { width: 100%; min-width: 0; justify-content: space-between; gap: 0.25rem; flex-wrap: wrap; row-gap: 0.5rem; }
-            #global-header .navlink { font-size: 9px; white-space: nowrap; }
-        }
+                    #global-header { flex-wrap: wrap; row-gap: 0.75rem; }
+                    #global-header > a { width: 100%; min-width: 0; }
+                    #global-header > div { width: 100%; min-width: 0; justify-content: space-between; gap: 0.25rem; flex-wrap: wrap; row-gap: 0.5rem; }
+                    #global-header .navlink { font-size: 9px; white-space: nowrap; }
+                }
+                /* Medium screens: let the account cluster wrap so the profile never
+                   overflows the viewport instead of being clipped at the right edge. */
+                @media (max-width: 1024px) {
+                    #global-header > div { flex-wrap: wrap; justify-content: flex-end; row-gap: 0.5rem; }
+                    #nav-user { width: 100%; justify-content: space-between; border-left: 0 !important; border-top: 1px solid rgba(255,255,255,0.1); padding: 0.5rem 0 0 !important; }
+                }
 
         /* Shared control styling */
         .ctl-label {
@@ -844,7 +850,7 @@ body.wide #panel{left:auto;right:3vw;transform:none;bottom:auto;top:50%;margin-t
 
         /* ============ Lint cleanup: hoisted inline styles ============ */
         #nav-user { display: none; align-items: center; gap: 0.75rem; }
-        #nav-username { color: rgba(255, 255, 255, 0.8); white-space: nowrap; }
+                #nav-username { color: rgba(255, 255, 255, 0.8); white-space: nowrap; max-width: 11rem; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
         #nav-logout { background: none; border: 0; font: inherit; padding: 0; cursor: pointer; }
 
         #view-circle #def { margin-top: 12px; }
@@ -879,23 +885,24 @@ body.wide #panel{left:auto;right:3vw;transform:none;bottom:auto;top:50%;margin-t
         </a>
 
         <div class="flex items-center gap-3 sm:gap-5 font-code text-[10px] sm:text-xs text-gray-400">
-            <span class="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-white/10">
-                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span>SYSTEM ONLINE</span>
-            </span>
-            <a href="#hub" data-nav="hub" class="navlink">HUB</a>
-            <span id="nav-user">
-                <span id="nav-username"></span>
-                <button id="nav-logout" type="button" class="navlink">LOGOUT</button>
-            </span>
-            <a href="#physics" data-nav="physics" class="navlink">PHYSICS</a>
-            <a href="#circle" data-nav="circle" class="navlink">GEOMETRY</a>
-            <a href="#computing" data-nav="computing" class="navlink">COMPUTING</a>
-            <a href="#skeletal" data-nav="skeletal" class="navlink">BIOLOGY</a>
-            <button type="button" onclick="toggleModal('info-modal')" aria-label="More information" class="hover:text-white transition-colors cursor-pointer text-sm">
-                <i class="fa-solid fa-circle-info"></i>
-            </button>
-        </div>
+                    <span class="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-white/10">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span>SYSTEM ONLINE</span>
+                    </span>
+                    <a href="#hub" data-nav="hub" class="navlink">HUB</a>
+                    <a href="#physics" data-nav="physics" class="navlink">PHYSICS</a>
+                    <a href="#circle" data-nav="circle" class="navlink">GEOMETRY</a>
+                    <a href="#computing" data-nav="computing" class="navlink">COMPUTING</a>
+                    <a href="#skeletal" data-nav="skeletal" class="navlink">BIOLOGY</a>
+                    <button type="button" onclick="toggleModal('info-modal')" aria-label="More information" class="hover:text-white transition-colors cursor-pointer text-sm">
+                        <i class="fa-solid fa-circle-info"></i>
+                    </button>
+                    <!-- Account: sits at the far right, separated from the navigation -->
+                    <span id="nav-user" class="pl-3 sm:pl-4 border-l border-white/10 ml-1">
+                        <span id="nav-username" class="text-gray-200"></span>
+                        <button id="nav-logout" type="button" class="navlink ml-2 text-gray-400 hover:text-white">LOGOUT</button>
+                    </span>
+                </div>
     </header>
 
     <main id="main-content" class="relative z-10 flex-1 flex flex-col">
@@ -1761,8 +1768,11 @@ body.wide #panel{left:auto;right:3vw;transform:none;bottom:auto;top:50%;margin-t
                             const user = data && (data.user || (data.session && data.session.user));
                             if (!user) return;
                             const meta = user.user_metadata || {};
-                            document.getElementById('nav-user').style.display = 'flex';
-                            document.getElementById('nav-username').textContent = meta.full_name || user.email || 'Signed in';
+                                                        document.getElementById('nav-user').style.display = 'flex';
+                                                        const name = user.name || meta.full_name || user.email || 'Signed in';
+                                                        const el = document.getElementById('nav-username');
+                                                        el.textContent = name;
+                                                        el.title = name; // full value on hover
                 document.getElementById('nav-logout').addEventListener('click', async () => {
                     await client.auth.signOut();
                     window.location.href = 'index.html';
