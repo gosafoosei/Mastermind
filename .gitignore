@@ -8,3 +8,5 @@ Thumbs.db
 
 # Supabase CLI local state
 supabase/.temp/
+.neon
+.env.local
