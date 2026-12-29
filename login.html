@@ -10,7 +10,7 @@
     <link rel="canonical" href="https://mastermindsimulations.vercel.app/login.html">
     <meta name="theme-color" content="#05070a">
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-    <link rel="dns-prefetch" href="https://gfwvubcgddkehekjwnpy.supabase.co">
+    <link rel="dns-prefetch" href="https://ep-late-wave-bhdfx3to.neonauth.c-10.eu-central-1.aws.neon.tech">
     <!-- Open Graph / social previews -->
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Mastermind Simulations">
@@ -772,7 +772,7 @@
             </form>
 
             <div class="auth-footer">
-                <p>Powered by Supabase</p>
+                <p>Powered by Neon</p>
             </div>
         </div>
         </div>
@@ -788,20 +788,12 @@
         </nav>
     </footer>
 
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script>
-        // Supabase configuration
-        // NOTE: the client must NOT be named `supabase` — the UMD bundle declares a global
-        // `var supabase`, and `const supabase` here would be a parse-time redeclaration
-        // error that kills this entire script block.
-        const supabaseUrl = 'https://gfwvubcgddkehekjwnpy.supabase.co';
-        const supabaseAnonKey = 'sb_publishable_ZH40LcmIAYmWKOxDyX4p1Q_WyyAWe0w';
-        const supabaseReady = !!(window.supabase && window.supabase.createClient);
-        const supabaseClient = supabaseReady ? window.supabase.createClient(supabaseUrl, supabaseAnonKey) : null;
-        if (!supabaseReady) {
-            document.getElementById('auth-card').insertAdjacentHTML('afterbegin',
-                '<div class="error-message visible">Could not load the sign-in service. Check your internet connection and reload the page.</div>');
-        }
+    <script src="assets/neon-auth.js"></script>
+        <script>
+            if (!window.MMNeon) {
+                document.getElementById('auth-card').insertAdjacentHTML('afterbegin',
+                    '<div class="error-message visible">Could not load the sign-in service. Check your internet connection and reload the page.</div>');
+            }
 
         // Panel switching (signin / signup / forgot / recovery)
         const tabsBar = document.getElementById('auth-tabs');
@@ -845,109 +837,116 @@
         }
 
         // Sign In
-        async function signIn(event) {
-            event.preventDefault();
-            const form = event.target;
-            const email = document.getElementById('login-email').value.trim();
-            const password = document.getElementById('login-password').value;
-            setMessage('signin-message', '');
-            if (!email || !password) {
-                setMessage('signin-message', 'Please fill in all fields.');
-                return;
-            }
-            setBusy(form, true);
-            try {
-                const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
-                if (error) throw error;
-                window.location.href = 'index.html';
-            } catch (err) {
-                setMessage('signin-message', err.message);
-            } finally {
-                setBusy(form, false);
-            }
-        }
-
-        // Sign Up
-        async function signUp(event) {
-            event.preventDefault();
-            const form = event.target;
-            const name = document.getElementById('signup-name').value.trim();
-            const email = document.getElementById('signup-email').value.trim();
-            const password = document.getElementById('signup-password').value;
-            setMessage('signup-message', '');
-            if (!name || !email || !password) {
-                setMessage('signup-message', 'Please fill in all fields.');
-                return;
-            }
-            if (password.length < 6) {
-                setMessage('signup-message', 'Password must be at least 6 characters.');
-                return;
-            }
-            setBusy(form, true);
-            try {
-                const { data, error } = await supabaseClient.auth.signUp({
-                    email,
-                    password,
-                    options: { data: { full_name: name } }
-                });
-                if (error) throw error;
-                if (data.session) {
-                    window.location.href = 'index.html';
-                } else {
-                    setMessage('signup-message', 'Check your inbox to confirm your email, then sign in.', 'success');
+                async function signIn(event) {
+                    event.preventDefault();
+                    const form = event.target;
+                    const email = document.getElementById('login-email').value.trim();
+                    const password = document.getElementById('login-password').value;
+                    setMessage('signin-message', '');
+                    if (!email || !password) {
+                        setMessage('signin-message', 'Please fill in all fields.');
+                        return;
+                    }
+                    setBusy(form, true);
+                    try {
+                        const { error } = await window.MMNeon.signIn(email, password);
+                        if (error) throw error;
+                        window.location.href = 'index.html';
+                    } catch (err) {
+                        setMessage('signin-message', err.message || 'Invalid email or password.');
+                    } finally {
+                        setBusy(form, false);
+                    }
                 }
-            } catch (err) {
-                setMessage('signup-message', err.message);
-            } finally {
-                setBusy(form, false);
-            }
-        }
 
-        // Forgot password: send reset link
-        async function forgotPassword(event) {
-            event.preventDefault();
-            const form = event.target;
-            const email = document.getElementById('forgot-email').value.trim();
-            setBusy(form, true);
-            try {
-                const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
-                    redirectTo: window.location.origin + '/login.html'
-                });
-                if (error) throw error;
-                setMessage('forgot-message', 'Reset link sent — check your inbox (and spam folder).', 'success');
-            } catch (err) {
-                setMessage('forgot-message', err.message);
-            } finally {
-                setBusy(form, false);
-            }
-        }
+                // Sign Up
+                async function signUp(event) {
+                    event.preventDefault();
+                    const form = event.target;
+                    const name = document.getElementById('signup-name').value.trim();
+                    const email = document.getElementById('signup-email').value.trim();
+                    const password = document.getElementById('signup-password').value;
+                    setMessage('signup-message', '');
+                    if (!name || !email || !password) {
+                        setMessage('signup-message', 'Please fill in all fields.');
+                        return;
+                    }
+                    if (password.length < 6) {
+                        setMessage('signup-message', 'Password must be at least 6 characters.');
+                        return;
+                    }
+                    setBusy(form, true);
+                                try {
+                                    const { data, error } = await window.MMNeon.signUp(email, password, name);
+                                    if (error) throw error;
+                                    // Neon's signUp resolves with { token, user }; confirm a live session
+                                    const sess = await window.MMNeon.getSession();
+                                    if (sess.data && sess.data.session) {
+                                        window.location.href = 'index.html';
+                                    } else {
+                                        setMessage('signup-message', 'Account created. Check your email to confirm it, then sign in.', 'success');
+                                    }
+                                } catch (err) {
+                        setMessage('signup-message', err.message || 'Could not create the account.');
+                    } finally {
+                        setBusy(form, false);
+                    }
+                }
 
-        // Recovery: set a new password
-        async function updatePassword(event) {
-            event.preventDefault();
-            const form = event.target;
-            const password = document.getElementById('new-password').value;
-            setMessage('recovery-message', '');
-            if (password.length < 6) {
-                setMessage('recovery-message', 'Password must be at least 6 characters.');
-                return;
-            }
-            setBusy(form, true);
-            try {
-                const { error } = await supabaseClient.auth.updateUser({ password });
-                if (error) throw error;
-                window.location.href = 'index.html';
-            } catch (err) {
-                setMessage('recovery-message', err.message);
-            } finally {
-                setBusy(form, false);
-            }
-        }
+                // Forgot password: request a reset link
+                async function forgotPassword(event) {
+                    event.preventDefault();
+                    const form = event.target;
+                    const email = document.getElementById('forgot-email').value.trim();
+                    setBusy(form, true);
+                    try {
+                        const { error } = await window.MMNeon.requestPasswordReset(email, window.location.href.split('?')[0]);
+                        if (error) throw error;
+                        setMessage('forgot-message', 'If that email is registered, a reset link is on its way (check spam).', 'success');
+                    } catch (err) {
+                        setMessage('forgot-message', err.message || 'Could not send the reset link.');
+                    } finally {
+                        setBusy(form, false);
+                    }
+                }
 
-        // Arriving from a recovery email link opens the new-password form
-        supabaseClient.auth.onAuthStateChange((event) => {
-            if (event === 'PASSWORD_RECOVERY') showPanel('recovery');
-        });
+                // Recovery: set a new password using the token from the email link
+                async function updatePassword(event) {
+                    event.preventDefault();
+                    const form = event.target;
+                    const password = document.getElementById('new-password').value;
+                    const token = new URLSearchParams(window.location.search).get('token');
+                    setMessage('recovery-message', '');
+                    if (password.length < 6) {
+                        setMessage('recovery-message', 'Password must be at least 6 characters.');
+                        return;
+                    }
+                    if (!token) {
+                        setMessage('recovery-message', 'This reset link is missing its token. Please request a new one.');
+                        return;
+                    }
+                    setBusy(form, true);
+                    try {
+                        const { error } = await window.MMNeon.resetPassword(password, token);
+                        if (error) throw error;
+                        window.location.href = 'index.html';
+                    } catch (err) {
+                        setMessage('recovery-message', err.message || 'Could not update the password. The link may have expired.');
+                    } finally {
+                        setBusy(form, false);
+                    }
+                }
+
+                // Arriving from a recovery email link (?token=...) opens the new-password form
+                (function checkRecoveryLink() {
+                    const params = new URLSearchParams(window.location.search);
+                    if (params.get('token') || params.get('error') === 'INVALID_TOKEN') {
+                        showPanel('recovery');
+                        if (params.get('error') === 'INVALID_TOKEN') {
+                            setMessage('recovery-message', 'This reset link is invalid or has expired. Please request a new one.', 'error');
+                        }
+                    }
+                })();
 
         // Initialize floating particles
         (function() {

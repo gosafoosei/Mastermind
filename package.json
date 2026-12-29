@@ -10,10 +10,13 @@
   "scripts": {
     "build:css": "tailwindcss -i ./tailwind.input.css -o ./tailwind.css --minify",
     "serve": "python -m http.server 8000 --bind 127.0.0.1",
-    "package:offline": "python scripts/build_offline_zip.py"
+    "package:offline": "python scripts/build_offline_zip.py",
+    "build:auth": "esbuild _bundle-entry.js --bundle --format=iife --minify --outfile=assets/neon-auth.js"
   },
   "devDependencies": {
-    "tailwindcss": "3.4.17"
+    "tailwindcss": "3.4.17",
+    "@neon/neon-js": "^0.10.4",
+    "esbuild": "^0.28.2"
   },
   "dependencies": {
     "@neon/config": "^1.20.1",

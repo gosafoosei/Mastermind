@@ -38,17 +38,14 @@
     <script src="vendor/three.min.js"></script>
     <script src="vendor/OrbitControls.js"></script>
     <script src="vendor/GLTFLoader.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script>
-        /* Supabase client for the signed-in header state. No login gate: the hub is open. */
-        (function () {
-            if (!window.supabase || !window.supabase.createClient) return;
-            window.mmAuth = window.supabase.createClient(
-                'https://gfwvubcgddkehekjwnpy.supabase.co',
-                'sb_publishable_ZH40LcmIAYmWKOxDyX4p1Q_WyyAWe0w'
-            );
-        })();
-    </script>
+    <script src="assets/neon-auth.js"></script>
+        <script>
+            /* Neon Auth client for the signed-in header state. No login gate: the hub is open. */
+            (function () {
+                if (!window.MMNeon) return;
+                window.mmAuth = { auth: window.MMNeon.auth };
+            })();
+        </script>
 
     <style>
         html { scroll-behavior: smooth; }
@@ -1758,11 +1755,12 @@ body.wide #panel{left:auto;right:3vw;transform:none;bottom:auto;top:50%;margin-t
             const client = window.mmAuth;
             if (!client) return;
             client.auth.getSession().then(({ data }) => {
-                const user = data && data.session && data.session.user;
-                if (!user) return;
-                const meta = user.user_metadata || {};
-                document.getElementById('nav-user').style.display = 'flex';
-                document.getElementById('nav-username').textContent = meta.full_name || user.email || 'Signed in';
+                            // Neon returns { session, user } flat (not Supabase's data.session.user)
+                            const user = data && (data.user || (data.session && data.session.user));
+                            if (!user) return;
+                            const meta = user.user_metadata || {};
+                            document.getElementById('nav-user').style.display = 'flex';
+                            document.getElementById('nav-username').textContent = meta.full_name || user.email || 'Signed in';
                 document.getElementById('nav-logout').addEventListener('click', async () => {
                     await client.auth.signOut();
                     window.location.href = 'index.html';
