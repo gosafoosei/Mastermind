@@ -692,14 +692,18 @@
                     <input type="email" id="login-email" placeholder="you@example.com" autocomplete="email" required>
                 </div>
                 <div class="form-group">
-                    <label for="login-password">Password</label>
-                    <div class="password-wrapper">
-                        <input type="password" id="login-password" placeholder="Enter your password" autocomplete="current-password" required>
-                        <button type="button" class="toggle-password" aria-label="Toggle password visibility" onclick="togglePassword('login-password', 'login-toggle-icon')">
-                            <i class="fa-solid fa-eye" id="login-toggle-icon"></i>
-                        </button>
-                    </div>
-                </div>
+                                    <label for="login-password">Password</label>
+                                    <div class="password-wrapper">
+                                        <input type="password" id="login-password" placeholder="Enter your password" autocomplete="current-password" required>
+                                        <button type="button" class="toggle-password" aria-label="Toggle password visibility" onclick="togglePassword('login-password', 'login-toggle-icon')">
+                                            <i class="fa-solid fa-eye" id="login-toggle-icon"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <label class="remember-me" for="login-remember" style="display:flex;align-items:center;gap:8px;font-size:13px;color:#9fb3d1;margin:-2px 0 14px;cursor:pointer;user-select:none">
+                                    <input type="checkbox" id="login-remember" checked style="width:16px;height:16px;accent-color:#6ee7b7;cursor:pointer">
+                                    <span>Keep me signed in on this device</span>
+                                </label>
                 <div class="auth-actions">
                     <button type="submit" class="btn btn-signin">Sign In</button>
                     <button type="button" class="btn btn-signup" onclick="switchToTab('signup')">Create Account</button>
@@ -729,14 +733,18 @@
                     </div>
                 </div>
                 <div class="password-requirements active">
-                    <ul>
-                        <li>At least 6 characters</li>
-                    </ul>
-                </div>
-                <div class="auth-actions">
-                    <button type="submit" class="btn btn-signup">Create Account</button>
-                    <button type="button" class="btn btn-signin" onclick="switchToTab('signin')">Sign In</button>
-                </div>
+                                    <ul>
+                                        <li>At least 6 characters</li>
+                                    </ul>
+                                </div>
+                                <label class="remember-me" for="signup-remember" style="display:flex;align-items:center;gap:8px;font-size:13px;color:#9fb3d1;margin:-2px 0 14px;cursor:pointer;user-select:none">
+                                    <input type="checkbox" id="signup-remember" checked style="width:16px;height:16px;accent-color:#6ee7b7;cursor:pointer">
+                                    <span>Keep me signed in on this device</span>
+                                </label>
+                                <div class="auth-actions">
+                                    <button type="submit" class="btn btn-signup">Create Account</button>
+                                    <button type="button" class="btn btn-signin" onclick="switchToTab('signin')">Sign In</button>
+                                </div>
             </form>
 
             <form id="panel-forgot" class="auth-panel" onsubmit="forgotPassword(event)">
@@ -836,12 +844,27 @@
             icon.className = isPassword ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye';
         }
 
-        // Sign In
+        // Where to land after a successful sign-in/sign-up (honour ?next=, but only
+        // allow local paths to avoid open-redirect abuse).
+                function authRedirect() {
+                    try {
+                        const next = new URLSearchParams(window.location.search).get('next');
+                        if (next && next.startsWith('/') && !next.startsWith('//') && !next.startsWith('/\\')) {
+                            window.location.href = next;
+                            return;
+                        }
+                    } catch (e) { /* fall through */ }
+                    window.location.href = 'index.html';
+                }
+
+                // Sign In
                 async function signIn(event) {
                     event.preventDefault();
                     const form = event.target;
                     const email = document.getElementById('login-email').value.trim();
                     const password = document.getElementById('login-password').value;
+                    // "Remember me on this device": checked -> persistent cookie, unchecked -> session cookie
+                    const rememberMe = document.getElementById('login-remember').checked;
                     setMessage('signin-message', '');
                     if (!email || !password) {
                         setMessage('signin-message', 'Please fill in all fields.');
@@ -849,9 +872,9 @@
                     }
                     setBusy(form, true);
                     try {
-                        const { error } = await window.MMNeon.signIn(email, password);
+                        const { error } = await window.MMNeon.signIn(email, password, rememberMe);
                         if (error) throw error;
-                        window.location.href = 'index.html';
+                        authRedirect();
                     } catch (err) {
                         setMessage('signin-message', err.message || 'Invalid email or password.');
                     } finally {
@@ -866,7 +889,8 @@
                     const name = document.getElementById('signup-name').value.trim();
                     const email = document.getElementById('signup-email').value.trim();
                     const password = document.getElementById('signup-password').value;
-                    setMessage('signup-message', '');
+                                const rememberMe = document.getElementById('signup-remember').checked;
+                                setMessage('signup-message', '');
                     if (!name || !email || !password) {
                         setMessage('signup-message', 'Please fill in all fields.');
                         return;
@@ -877,13 +901,13 @@
                     }
                     setBusy(form, true);
                                 try {
-                                    const { data, error } = await window.MMNeon.signUp(email, password, name);
+                                    const { data, error } = await window.MMNeon.signUp(email, password, name, rememberMe);
                                     if (error) throw error;
                                     // Neon's signUp resolves with { token, user }; confirm a live session
                                     const sess = await window.MMNeon.getSession();
                                     if (sess.data && sess.data.session) {
-                                        window.location.href = 'index.html';
-                                    } else {
+                                                                            authRedirect();
+                                                                        } else {
                                         setMessage('signup-message', 'Account created. Check your email to confirm it, then sign in.', 'success');
                                     }
                                 } catch (err) {

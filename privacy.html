@@ -81,12 +81,16 @@
             <table>
                 <thead><tr><th>Item</th><th>Where it lives</th><th>Purpose</th></tr></thead>
                 <tbody>
-                    <tr><td>Session token</td><td>Your browser's local storage</td><td>Keeps you signed in between visits</td></tr>
-                    <tr><td>Practice/quiz progress</td><td>Your browser's local storage</td><td>Remembers your answered questions and scores</td></tr>
-                    <tr><td>Lab preferences</td><td>Your browser's local storage</td><td>Remembers settings like dark mode</td></tr>
-                </tbody>
-            </table>
-            <p>Clearing your browser storage removes this data from your device. It is never uploaded to us.</p>
+                    <tr><td>Session token</td><td>An HttpOnly cookie in your browser (set by Neon Auth)</td><td>Keeps you signed in; not readable by page scripts</td></tr>
+                                        <tr><td>Remember-me choice</td><td>Your browser (cookie expiry setting)</td><td>Whether you stay signed in after closing the browser</td></tr>
+                                        <tr><td>Practice/quiz progress</td><td>Your browser's local storage</td><td>Remembers your answered questions and scores</td></tr>
+                                        <tr><td>Lab preferences</td><td>Your browser's local storage</td><td>Remembers settings like dark mode</td></tr>
+                                    </tbody>
+                                </table>
+                                <p>Clearing your browser data removes this data from your device. It is never uploaded to us.</p>
+
+                                <h2>2b. Sign-in and the "remember me" choice</h2>
+                                <p>You must be signed in to use the interactive simulations. On the sign-in page you can choose whether to <strong>keep yourself signed in on this device</strong>: with it on, a persistent cookie keeps you signed in on that device until you sign out or the session expires; with it off, the session lasts only until you close the browser. We do not use your IP address to recognize you — IP addresses are shared and change often, so they are not a reliable or private way to identify a device.</p>
 
             <h2>4. Cookies &amp; trackers</h2>
             <p>We do not use advertising cookies, analytics trackers, or social-media pixels. The only stored credentials are your own session token (see the table above). If we ever add optional analytics, this policy will be updated first.</p>

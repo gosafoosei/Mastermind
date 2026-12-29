@@ -8,12 +8,18 @@ const AUTH_URL = 'https://ep-late-wave-bhdfx3to.neonauth.c-10.eu-central-1.aws.n
 
 const authClient = createAuthClient(AUTH_URL);
 
-async function signIn(email, password) {
-  return authClient.signIn.email({ email, password });
+// rememberMe === false  -> session cookie only (cleared when the browser closes)
+// rememberMe === true   -> persistent cookie (stays signed in on this device)
+async function signIn(email, password, rememberMe) {
+  const credentials = { email, password };
+  if (typeof rememberMe === 'boolean') credentials.rememberMe = rememberMe;
+  return authClient.signIn.email(credentials);
 }
 
-async function signUp(email, password, name) {
-  return authClient.signUp.email({ email, password, name });
+async function signUp(email, password, name, rememberMe) {
+  const credentials = { email, password, name };
+  if (typeof rememberMe === 'boolean') credentials.rememberMe = rememberMe;
+  return authClient.signUp.email(credentials);
 }
 
 async function requestPasswordReset(email, redirectTo) {
