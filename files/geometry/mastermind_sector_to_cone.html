@@ -40,6 +40,25 @@ html,body{height:100%;overflow:hidden;background:#030a26;color:var(--ink);font-f
 #brand .b2{font:600 clamp(18px,4.4vw,26px)/1.1 var(--ui);margin-top:3px;color:#fff;text-shadow:0 0 18px rgba(90,150,255,.5)}
 #auto{position:fixed;z-index:7;top:max(14px,env(safe-area-inset-top));right:14px;border:1px solid rgba(160,200,255,.28);background:rgba(8,22,70,.55);color:#cfe2ff;font:500 12px var(--ui);padding:8px 12px;border-radius:999px;cursor:pointer}
 #auto.on{border-color:var(--gold);color:var(--gold2);background:rgba(255,200,60,.14)}
+/* Account dropdown (top-right, stacked under the auto-pause pill).
+   The trigger button is always visible; only the menu toggles. */
+#account{position:fixed;z-index:9;top:calc(max(14px,env(safe-area-inset-top)) + 46px);right:14px;display:flex;align-items:center}
+#acct-menu{display:none;position:absolute;right:0;top:calc(100% + 8px);min-width:210px;background:rgba(8,18,40,.97);border:1px solid rgba(160,200,255,.22);border-radius:14px;padding:10px;box-shadow:0 18px 50px rgba(0,0,0,.55);backdrop-filter:blur(8px)}
+#account.on #acct-menu{display:block}
+#acct-btn{display:flex;align-items:center;gap:8px;border:1px solid rgba(160,200,255,.28);background:rgba(8,22,70,.6);color:#dfe9ff;font:500 12px var(--ui);padding:7px 12px;border-radius:999px;cursor:pointer;max-width:220px}
+#acct-btn .acct-avatar{width:20px;height:20px;border-radius:50%;background:linear-gradient(135deg,#6ee7b7,#38bdf8);color:#04121f;display:grid;place-items:center;font:700 11px var(--ui);flex:0 0 20px}
+#acct-btn .acct-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#acct-btn .caret{font-size:9px;opacity:.7;transition:transform .15s}
+#acct-btn.on .caret{transform:rotate(180deg)}
+#acct-menu{position:absolute;right:0;top:calc(100% + 8px);min-width:210px;background:rgba(8,18,40,.97);border:1px solid rgba(160,200,255,.22);border-radius:14px;padding:10px;box-shadow:0 18px 50px rgba(0,0,0,.55);backdrop-filter:blur(8px)}
+#acct-menu .am-row{padding:8px 10px;border-radius:9px}
+#acct-menu .am-name{color:#fff;font:600 13px var(--ui);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#acct-menu .am-mail{color:#8fa6c4;font:400 11px var(--ui);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
+#acct-menu .am-sep{height:1px;background:rgba(255,255,255,.1);margin:8px 4px}
+#acct-menu .am-item{width:100%;text-align:left;background:none;border:0;color:#cfe2ff;font:500 12px var(--ui);padding:9px 10px;border-radius:8px;cursor:pointer}
+#acct-menu .am-item:hover{background:rgba(255,255,255,.08);color:#fff}
+#acct-menu .am-item.danger{color:#ffb4b4}
+#acct-menu .am-item.danger:hover{background:rgba(255,80,80,.12)}
 #cap{position:fixed;z-index:6;left:50%;top:calc(max(14px,env(safe-area-inset-top)) + 54px);transform:translateX(-50%);width:min(92vw,720px);text-align:center;
   font:400 clamp(15px,2.5vw,22px)/1.4 var(--ui);color:#dcebff;text-shadow:0 2px 14px rgba(0,10,50,.9);opacity:0;transition:opacity .5s;pointer-events:none}
 #cap.on{opacity:1}
@@ -115,6 +134,21 @@ body.wide #panel{left:auto;right:3vw;transform:none;bottom:auto;top:50%;margin-t
 
 <div id="brand"><div class="b1">Mastermind</div><div class="b2">Sector to Cone</div></div>
 <button id="auto">Auto-pause: Off</button>
+<div id="account">
+    <button id="acct-btn" type="button" aria-haspopup="true" aria-expanded="false">
+        <span class="acct-avatar" id="acct-avatar">?</span>
+        <span class="acct-name" id="acct-name">…</span>
+        <span class="caret">▼</span>
+    </button>
+    <div id="acct-menu" role="menu">
+        <div class="am-row">
+            <div class="am-name" id="acct-menu-name">…</div>
+            <div class="am-mail" id="acct-menu-mail">…</div>
+        </div>
+        <div class="am-sep"></div>
+        <button type="button" class="am-item danger" id="acct-signout" role="menuitem">Sign out</button>
+    </div>
+</div>
 <div id="cap"></div>
 <div id="hint">☝ Drag to rotate the cone &nbsp;·&nbsp; double-tap to reset</div>
 
@@ -608,6 +642,70 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
+})();
+</script>
+<script>
+/* ============ Account dropdown (top-right) ============ */
+(function () {
+    var acct = document.getElementById('account');
+    var btn = document.getElementById('acct-btn');
+    var menu = document.getElementById('acct-menu');
+    var nameEl = document.getElementById('acct-name');
+    var avatarEl = document.getElementById('acct-avatar');
+    var menuName = document.getElementById('acct-menu-name');
+    var menuMail = document.getElementById('acct-menu-mail');
+    var signout = document.getElementById('acct-signout');
+    if (!acct || !btn) return;
+
+    function initials(name) {
+        var parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+        if (!parts.length) return '?';
+        if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+        return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    }
+
+    function setUser(user) {
+        var meta = user.user_metadata || {};
+        var name = user.name || meta.full_name || user.email || 'Signed in';
+        nameEl.textContent = name;
+        nameEl.title = name;
+        avatarEl.textContent = initials(name);
+        menuName.textContent = name;
+        menuMail.textContent = user.email || '';
+    }
+
+    function open() { acct.classList.add('on'); btn.classList.add('on'); btn.setAttribute('aria-expanded', 'true'); }
+    function close() { acct.classList.remove('on'); btn.classList.remove('on'); btn.setAttribute('aria-expanded', 'false'); }
+
+    btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (acct.classList.contains('on')) close(); else open();
+    });
+    document.addEventListener('click', function (e) {
+        if (!acct.contains(e.target)) close();
+    });
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') close();
+    });
+
+    if (window.MMNeon && window.MMNeon.getSession) {
+        window.MMNeon.getSession().then(function (res) {
+            var user = res && res.data && (res.data.user || (res.data.session && res.data.session.user));
+            if (!user) { window.location.href = '/login.html?next=' + encodeURIComponent(location.pathname); return; }
+            setUser(user);
+        }).catch(function () { /* gate handles redirect */ });
+    }
+
+    signout.addEventListener('click', function () {
+        close();
+        if (window.MMNeon && window.MMNeon.signOut) {
+            window.MMNeon.signOut().catch(function () {}).finally(function () {
+                window.location.href = '/index.html';
+                            });
+                        } else {
+                            window.location.href = '/index.html';
+                        }
+    });
 })();
 </script>
 </body>
